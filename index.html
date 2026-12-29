@@ -8508,5 +8508,79 @@ body.sheep-tab-active.sheep-mobile-lite #tab-sheep .sheep-farm-field .jar-sheep.
     })();
   </script>
 
+
+<!-- Sheepy Cozy Farm: isolated, presentation-only enhancement -->
+<style id="sf-cozy-style">
+#tab-sheep.sf-cozy .sheep-count-card{background:linear-gradient(155deg,#fffdf5,#f4f7e7);border:1px solid #e0e6cc;box-shadow:0 16px 40px #64834618}
+#tab-sheep .sf-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0;font-size:12px;color:#51643f}
+#tab-sheep .sf-tools button{font:inherit;border:1px solid #d8dfcb;border-radius:20px;padding:9px 12px;background:#fffdf8;color:#51643f;cursor:pointer;min-height:40px}
+#tab-sheep .sf-tools button[aria-pressed="true"]{background:#456646;color:white;border-color:#456646}
+#tab-sheep .sf-tools button:focus-visible,#tab-sheep .jar-sheep:focus-visible{outline:3px solid #d19451;outline-offset:4px}
+#tab-sheep .sf-tools .sf-label{margin-right:auto;font-weight:600;letter-spacing:.03em}
+#tab-sheep.sf-cozy .sheep-farm-iso-wrap{isolation:isolate;border-radius:32px;background:radial-gradient(ellipse at 50% 95%,#dcebc0 0%,#e9f2d8 42%,transparent 43%),linear-gradient(#e0f3f1,#f8fbeb 75%);box-shadow:inset 0 0 0 1px #ffffffb0;margin-top:14px}
+#tab-sheep.sf-cozy[data-sf-time="sunset"] .sheep-farm-iso-wrap{background:radial-gradient(ellipse at 50% 95%,#e0dfb3 0%,#edebcd 42%,transparent 43%),linear-gradient(#f6d1c2,#fff0d6 75%)}
+#tab-sheep.sf-cozy[data-sf-time="night"] .sheep-farm-iso-wrap{background:radial-gradient(ellipse at 50% 95%,#788e79 0%,#91a086 42%,transparent 43%),linear-gradient(#354c68,#7a91a0 85%)}
+#tab-sheep.sf-cozy .sheep-farm-iso-scene{z-index:2}
+#tab-sheep .sf-scenery{position:absolute;inset:0;border-radius:32px;overflow:hidden;pointer-events:none;z-index:-1}
+#tab-sheep:not(.sf-cozy) .sf-scenery,#tab-sheep:not(.sf-cozy) .sf-hint{display:none}
+#tab-sheep .sf-orb{position:absolute;right:10%;top:25px;width:36px;height:36px;border-radius:50%;background:#ffe1a0;box-shadow:0 0 0 9px #ffe6ae33,0 0 0 20px #ffe6ae18}
+#tab-sheep[data-sf-time="night"] .sf-orb{background:#fff4cf;box-shadow:inset -10px -5px #b5c9cd,0 0 25px #fff7ce44}
+#tab-sheep .sf-cloud{position:absolute;top:40px;left:12%;width:70px;height:20px;border-radius:50px;background:#ffffffb8;animation:sf-drift 12s ease-in-out infinite alternate}
+#tab-sheep .sf-cloud:before{content:'';position:absolute;left:12px;bottom:5px;width:30px;height:29px;border-radius:50%;background:inherit}
+#tab-sheep .sf-cloud.sf-cloud-two{left:55%;top:65px;opacity:.65;scale:.65;animation-delay:-6s}
+#tab-sheep .sf-flower{position:absolute;bottom:20px;left:var(--x);font-size:17px;animation:sf-sway 4s ease-in-out infinite alternate;animation-delay:var(--d);transform-origin:bottom}
+#tab-sheep .sf-butterfly{position:absolute;top:32%;left:12%;font-size:17px;animation:sf-flight 9s ease-in-out infinite}
+#tab-sheep .sf-butterfly.sf-second{top:60%;left:82%;animation-delay:-4s;font-size:13px}
+#tab-sheep[data-sf-time="night"] .sf-butterfly{font-size:0}
+#tab-sheep[data-sf-time="night"] .sf-butterfly:after{content:'✦';font-size:19px;color:#fff0a5;text-shadow:0 0 12px #fff3ad}
+#tab-sheep.sf-cozy .sheep-farm-field .jar-sheep{cursor:pointer;pointer-events:auto}
+#tab-sheep.sf-cozy .sheep-farm-field .jar-sheep img{transition:filter .2s}
+#tab-sheep.sf-cozy .sheep-farm-field .jar-sheep:hover img{filter:drop-shadow(0 0 5px #fff8ba)}
+#tab-sheep .sf-hint{text-align:center;font-size:11px;color:#718164;margin:6px 0 12px}
+#tab-sheep .sf-love{position:absolute;z-index:100;pointer-events:none;font-size:23px;animation:sf-love 1.2s ease-out forwards}
+#tab-sheep.sf-still *,#tab-sheep.sf-still *:before,#tab-sheep.sf-still *:after,#tab-sheep.sf-offscreen *,#tab-sheep.sf-offscreen *:before,#tab-sheep.sf-offscreen *:after{animation-play-state:paused!important}
+#tab-sheep.sf-still .sf-love{animation:none;transform:translate(-50%,-100%)}
+@keyframes sf-drift{to{transform:translateX(30px)}}
+@keyframes sf-sway{to{transform:rotate(12deg)}}
+@keyframes sf-flight{0%,100%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(16px,-24px) rotate(12deg)}}
+@keyframes sf-love{from{opacity:1;transform:translate(-50%,-50%) scale(.6)}to{opacity:0;transform:translate(-50%,-65px) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#tab-sheep *,#tab-sheep *:before,#tab-sheep *:after{animation:none!important;transition:none!important}}
+@media(max-width:420px){#tab-sheep .sf-tools{gap:6px}#tab-sheep .sf-tools .sf-label{width:100%}#tab-sheep .sf-tools button{padding:8px 10px;font-size:11px}}
+</style>
+<script id="sf-cozy-script">
+(() => {
+  'use strict';
+  const root=document.getElementById('tab-sheep');
+  const wrap=root?.querySelector('.sheep-farm-iso-wrap');
+  const layer=document.getElementById('sheepJarSheepLayer');
+  if(!root || !wrap || !layer) return;
+  root.classList.add('sf-cozy');root.dataset.sfTime='day';
+  const tools=document.createElement('div');tools.className='sf-tools';
+  tools.innerHTML='<span class="sf-label">🌿 มุมพักใจในฟาร์ม</span><button type="button" data-sf-time="day" aria-pressed="true">☀️ เช้า</button><button type="button" data-sf-time="sunset" aria-pressed="false">🌤️ เย็น</button><button type="button" data-sf-time="night" aria-pressed="false">🌙 กลางคืน</button><button type="button" data-sf-motion aria-pressed="false">พักการเคลื่อนไหว</button><button type="button" data-sf-classic aria-pressed="false">หน้าตาเดิม</button>';
+  wrap.parentNode.insertBefore(tools,wrap);
+  const decor=document.createElement('div');decor.className='sf-scenery';decor.setAttribute('aria-hidden','true');
+  decor.innerHTML='<span class="sf-orb"></span><span class="sf-cloud"></span><span class="sf-cloud sf-cloud-two"></span><span class="sf-butterfly">🦋</span><span class="sf-butterfly sf-second">🦋</span>';
+  [8,20,34,67,80,91].forEach((x,i)=>{const f=document.createElement('span');f.className='sf-flower';f.style.cssText=`--x:${x}%;--d:-${i}s`;f.textContent=i%2?'🌼':'🌱';decor.appendChild(f)});
+  wrap.prepend(decor);
+  const hint=document.createElement('p');hint.className='sf-hint';hint.textContent='แตะน้องแกะเพื่อส่งหัวใจ • ให้อาหารและคุยกับน้องผ่านปุ่ม Action';wrap.after(hint);
+  const status=document.createElement('span');status.setAttribute('role','status');status.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';tools.appendChild(status);
+  let manualPause=false,offscreen=true,lastPet=0;
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function sync(){root.classList.toggle('sf-still',manualPause||media.matches);root.classList.toggle('sf-offscreen',offscreen||document.hidden);const b=tools.querySelector('[data-sf-motion]');b.setAttribute('aria-pressed',String(manualPause||media.matches));b.disabled=media.matches;b.textContent=media.matches?'ลดการเคลื่อนไหวตามอุปกรณ์':manualPause?'เล่นการเคลื่อนไหว':'พักการเคลื่อนไหว'}
+  tools.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.sfTime){root.dataset.sfTime=b.dataset.sfTime;tools.querySelectorAll('[data-sf-time]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}
+    if(b.hasAttribute('data-sf-motion')){manualPause=!manualPause;sync()}
+    if(b.hasAttribute('data-sf-classic')){const classic=root.classList.toggle('sf-cozy')===false;b.setAttribute('aria-pressed',String(classic));b.textContent=classic?'เปิดฟาร์มน่ารัก':'หน้าตาเดิม';decorateSheep()}
+  });
+  function decorateSheep(){layer.querySelectorAll('.jar-sheep').forEach((s,i)=>{if(root.classList.contains('sf-cozy')){s.tabIndex=0;s.setAttribute('role','button');s.setAttribute('aria-label',`ส่งหัวใจให้แกะตัวที่ ${i+1}`)}else{s.removeAttribute('tabindex');s.removeAttribute('role');s.removeAttribute('aria-label')}})}
+  function pet(s){if(!root.classList.contains('sf-cozy')||Date.now()-lastPet<250)return;lastPet=Date.now();const r=s.getBoundingClientRect(),w=wrap.getBoundingClientRect();const heart=document.createElement('span');heart.className='sf-love';heart.setAttribute('aria-hidden','true');heart.textContent='♥';heart.style.cssText=`color:#df8394;left:${r.left+r.width/2-w.left}px;top:${r.top-w.top}px`;wrap.appendChild(heart);status.textContent=s.getAttribute('aria-label')+' แล้ว';setTimeout(()=>heart.remove(),1250)}
+  layer.addEventListener('click',e=>{const s=e.target.closest('.jar-sheep');if(s)pet(s)});
+  layer.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.jar-sheep')&&root.classList.contains('sf-cozy')){e.preventDefault();pet(e.target)}});
+  new MutationObserver(decorateSheep).observe(layer,{childList:true});decorateSheep();
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{offscreen=!entries[0].isIntersecting;sync()},{threshold:0}).observe(wrap);else offscreen=false;
+  document.addEventListener('visibilitychange',sync);media.addEventListener('change',sync);sync();
+})();
+</script>
+
 </body>
 </html>
